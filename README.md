@@ -1,4 +1,4 @@
-# preferences
+# preference
 
 Typed settings of a user, kept by the platform.
 
@@ -6,14 +6,14 @@ Class: composition.
 
 ## Install
 
-- `.package(url: "https://github.com/rule-codes/preferences", branch: "main")`
-- `.product(name: "Preferences", package: "preferences")`
-- `.product(name: "Preferences Foundation Integration", package: "preferences")`
+- `.package(url: "https://github.com/rule-codes/preference", branch: "main")`
+- `.product(name: "Preference", package: "preference")`
+- `.product(name: "Preference Foundation Integration", package: "preference")`
 
 ## Products
 
-- `Preferences` (library)
-- `Preferences Foundation Integration` (library)
+- `Preference` (library)
+- `Preference Foundation Integration` (library)
 
 ## Platforms
 
@@ -25,14 +25,14 @@ Class: composition.
 
 ## Interface
 
-### Preferences
+### Preference
 
-- `Preferences` (enum)
-- `Preferences.Error` (enum)
-- `Preferences.Key` (struct)
-- `Preferences.Memory` (class)
-- `Preferences.Store` (protocol)
+- `Preference` (enum)
+- `Preference.Error` (enum)
+- `Preference.Key` (struct)
+- `Preference.Memory` (class)
+- `Preference.Store` (protocol)
 
-### Preferences_Foundation_Integration
+### Preference_Foundation_Integration
 
-- `Preferences.Suite` (struct)
+- `Preference.Suite` (struct)

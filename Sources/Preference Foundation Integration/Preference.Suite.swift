@@ -1,12 +1,12 @@
 import Foundation
 public import Plist
-public import Preferences
+public import Preference
 
 #if canImport(Darwin)
     import notify
 #endif
 
-extension Preferences {
+extension Preference {
     public struct Suite: Sendable {
         let name: String?
 
@@ -21,14 +21,14 @@ extension Preferences {
     }
 }
 
-extension Preferences.Suite {
+extension Preference.Suite {
     public static var standard: Self { Self(name: nil) }
 
     var defaults: UserDefaults { name.flatMap(UserDefaults.init(suiteName:)) ?? .standard }
 }
 
-extension Preferences.Suite: Preferences.Store {
-    public func load(_ name: String) throws(Preferences.Error) -> Plist? {
+extension Preference.Suite: Preference.Store {
+    public func load(_ name: String) throws(Preference.Error) -> Plist? {
         guard let object = defaults.object(forKey: name) else { return nil }
         do {
             return try Plist.parse([UInt8](PropertyListSerialization.data(fromPropertyList: object, format: .binary, options: 0)))
@@ -37,7 +37,7 @@ extension Preferences.Suite: Preferences.Store {
         }
     }
 
-    public func save(_ plist: Plist?, _ name: String) throws(Preferences.Error) {
+    public func save(_ plist: Plist?, _ name: String) throws(Preference.Error) {
         if let plist {
             defaults.set(try Self.object(plist, name), forKey: name)
         } else {
@@ -46,9 +46,9 @@ extension Preferences.Suite: Preferences.Store {
         announce(name)
     }
 
-    public func observe(_ name: String) -> AsyncStream<Result<Plist?, Preferences.Error>> {
+    public func observe(_ name: String) -> AsyncStream<Result<Plist?, Preference.Error>> {
         let (stream, continuation) = AsyncStream.makeStream(
-            of: Result<Plist?, Preferences.Error>.self,
+            of: Result<Plist?, Preference.Error>.self,
             bufferingPolicy: .bufferingNewest(1)
         )
         let stop = Observation(of: name, in: self, continuation: continuation).start()
@@ -57,8 +57,8 @@ extension Preferences.Suite: Preferences.Store {
     }
 }
 
-extension Preferences.Suite {
-    private static func object(_ plist: Plist, _ name: String) throws(Preferences.Error) -> Any {
+extension Preference.Suite {
+    private static func object(_ plist: Plist, _ name: String) throws(Preference.Error) -> Any {
         do {
             let bytes = Data(try plist.serialize(format: .binary))
             let object = unsafe try PropertyListSerialization.propertyList(from: bytes, options: [], format: nil)
@@ -73,7 +73,7 @@ extension Preferences.Suite {
         !name.contains(".") && !name.hasPrefix("@")
     }
 
-    var announcement: String? { name.map { "codes.rule.preferences." + $0 } }
+    var announcement: String? { name.map { "codes.rule.preference." + $0 } }
 
     private func announce(_ name: String) {
         #if canImport(Darwin)

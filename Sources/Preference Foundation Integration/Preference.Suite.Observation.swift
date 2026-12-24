@@ -1,6 +1,6 @@
 import Foundation
 import Plist
-import Preferences
+import Preference
 import Synchronization
 
 #if canImport(Darwin)
@@ -8,18 +8,18 @@ import Synchronization
     import notify
 #endif
 
-extension Preferences.Suite {
+extension Preference.Suite {
     final class Observation: NSObject, Sendable {
         private let name: String
-        private let suite: Preferences.Suite
-        private let continuation: AsyncStream<Result<Plist?, Preferences.Error>>.Continuation
+        private let suite: Preference.Suite
+        private let continuation: AsyncStream<Result<Plist?, Preference.Error>>.Continuation
         // SAFETY: Foundation reports a change by a synchronous call, so no actor can own the last value.
-        private let last: Mutex<Result<Plist?, Preferences.Error>>
+        private let last: Mutex<Result<Plist?, Preference.Error>>
 
         init(
             of name: String,
-            in suite: Preferences.Suite,
-            continuation: AsyncStream<Result<Plist?, Preferences.Error>>.Continuation
+            in suite: Preference.Suite,
+            continuation: AsyncStream<Result<Plist?, Preference.Error>>.Continuation
         ) {
             self.name = name
             self.suite = suite
@@ -40,13 +40,13 @@ extension Preferences.Suite {
     }
 }
 
-extension Preferences.Suite {
-    fileprivate func current(_ name: String) -> Result<Plist?, Preferences.Error> {
-        Result { () throws(Preferences.Error) -> Plist? in try load(name) }
+extension Preference.Suite {
+    fileprivate func current(_ name: String) -> Result<Plist?, Preference.Error> {
+        Result { () throws(Preference.Error) -> Plist? in try load(name) }
     }
 }
 
-extension Preferences.Suite.Observation {
+extension Preference.Suite.Observation {
     private func check() {
         last.withLock { last in
             let current = suite.current(name)
@@ -73,7 +73,7 @@ extension Preferences.Suite.Observation {
 
     private func listen() -> @Sendable () -> Void {
         #if canImport(Darwin)
-            if Preferences.Suite.observable(name) {
+            if Preference.Suite.observable(name) {
                 // SAFETY: UserDefaults is documented as thread-safe; the observer is removed from the same instance, once.
                 nonisolated(unsafe) let defaults = suite.defaults
                 unsafe defaults.addObserver(self, forKeyPath: name, options: [], context: nil)

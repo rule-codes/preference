@@ -1,17 +1,17 @@
 public import Plist
 
-extension Preferences {
+extension Preference {
     public struct Key<Value: Sendable>: Sendable {
         public let name: String
         public let `default`: Value
-        package let serialize: @Sendable (Value) throws(Preferences.Error) -> Plist
-        package let deserialize: @Sendable (Plist) throws(Preferences.Error) -> Value
+        package let serialize: @Sendable (Value) throws(Preference.Error) -> Plist
+        package let deserialize: @Sendable (Plist) throws(Preference.Error) -> Value
 
         package init(
             name: String,
             default: Value,
-            serialize: @escaping @Sendable (Value) throws(Preferences.Error) -> Plist,
-            deserialize: @escaping @Sendable (Plist) throws(Preferences.Error) -> Value
+            serialize: @escaping @Sendable (Value) throws(Preference.Error) -> Plist,
+            deserialize: @escaping @Sendable (Plist) throws(Preference.Error) -> Value
         ) {
             self.name = name
             self.default = `default`
@@ -21,19 +21,19 @@ extension Preferences {
     }
 }
 
-extension Preferences.Key where Value: Plist.Serializable {
+extension Preference.Key where Value: Plist.Serializable {
     public init(_ name: String, default: Value) {
         self.init(
             name: name,
             default: `default`,
-            serialize: { (value: Value) throws(Preferences.Error) -> Plist in
+            serialize: { (value: Value) throws(Preference.Error) -> Plist in
                 let plist = Value.serialize(value)
                 guard !plist.isNull || Value.serialize(`default`).isNull else {
                     throw .unwritable(name: name, reason: "nil is stored as no value, which reads as the default")
                 }
                 return plist
             },
-            deserialize: { (plist: Plist) throws(Preferences.Error) -> Value in
+            deserialize: { (plist: Plist) throws(Preference.Error) -> Value in
                 do throws(Plist.Error) {
                     return try Value.deserialize(plist)
                 } catch {

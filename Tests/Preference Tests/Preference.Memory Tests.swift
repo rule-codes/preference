@@ -1,17 +1,17 @@
 import Plist
-import Preferences
+import Preference
 import Testing
 
-@Suite struct `Preferences.Memory Tests` {
+@Suite struct `Preference.Memory Tests` {
     enum Theme: String, Plist.Serializable {
         case dark
         case light
     }
 
-    let store = Preferences.Memory()
+    let store = Preference.Memory()
 
-    func holds<Value: Plist.Serializable & Equatable>(_ value: Value, default: Value) throws(Preferences.Error) -> Bool {
-        let key = Preferences.Key("setting", default: `default`)
+    func holds<Value: Plist.Serializable & Equatable>(_ value: Value, default: Value) throws(Preference.Error) -> Bool {
+        let key = Preference.Key("setting", default: `default`)
         try store.remove(key)
         guard try store.read(key) == `default` else { return false }
         try store.write(value, to: key)
@@ -20,10 +20,10 @@ import Testing
     }
 
     @Test func `a key states its name and its default`() {
-        let key = Preferences.Key("volume", default: 0.5)
+        let key = Preference.Key("volume", default: 0.5)
         #expect(key.name == "volume")
         #expect(key.default == 0.5)
-        #expect(Preferences.Key<Int?>("limit").default == nil)
+        #expect(Preference.Key<Int?>("limit").default == nil)
     }
 
     @Test func `each type comes back as it was written`() throws {
@@ -40,7 +40,7 @@ import Testing
     }
 
     @Test func `an absent value differs from a stored default`() throws {
-        let key = Preferences.Key("volume", default: 5)
+        let key = Preference.Key("volume", default: 5)
         #expect(try store.read(key) == 5)
         #expect(try store.stored(key) == nil)
         try store.write(5, to: key)
@@ -50,7 +50,7 @@ import Testing
     }
 
     @Test func `writing nil removes the value`() throws {
-        let key = Preferences.Key<Int?>("limit")
+        let key = Preference.Key<Int?>("limit")
         try store.write(3, to: key)
         try store.write(nil, to: key)
         #expect(store.load("limit") == Plist?.none)
@@ -58,24 +58,24 @@ import Testing
     }
 
     @Test func `nil is refused where the default would be read in its place`() throws {
-        let key = Preferences.Key<Int?>("limit", default: 5)
+        let key = Preference.Key<Int?>("limit", default: 5)
         try store.write(3, to: key)
-        #expect(throws: Preferences.Error.self) { try store.write(nil, to: key) }
+        #expect(throws: Preference.Error.self) { try store.write(nil, to: key) }
         #expect(try store.read(key) == 3)
     }
 
     @Test func `a value of another type is an error and not the default`() {
         store.save("loud", "volume")
-        #expect(throws: Preferences.Error.unreadable(name: "volume", reason: "Type mismatch: expected integer, got string")) {
-            try store.read(Preferences.Key("volume", default: 5))
+        #expect(throws: Preference.Error.unreadable(name: "volume", reason: "Type mismatch: expected integer, got string")) {
+            try store.read(Preference.Key("volume", default: 5))
         }
     }
 
     @Test func `two observers each see a change once`() async throws {
-        let key = Preferences.Key("volume", default: 5)
+        let key = Preference.Key("volume", default: 5)
         var first = store.changes(of: key).makeAsyncIterator()
         var second = store.changes(of: key).makeAsyncIterator()
-        try store.write(1, to: Preferences.Key("other", default: 0))
+        try store.write(1, to: Preference.Key("other", default: 0))
         try store.write(6, to: key)
         #expect(await first.next() == .success(6))
         #expect(await second.next() == .success(6))
@@ -86,7 +86,7 @@ import Testing
     }
 
     @Test func `a change to a value of another type is seen as an error`() async {
-        var changes = store.changes(of: Preferences.Key("volume", default: 5)).makeAsyncIterator()
+        var changes = store.changes(of: Preference.Key("volume", default: 5)).makeAsyncIterator()
         store.save("loud", "volume")
         #expect(
             await changes.next()
@@ -95,7 +95,7 @@ import Testing
     }
 
     @Test func `cancellation ends the observation`() async {
-        let changes = store.changes(of: Preferences.Key("volume", default: 5))
+        let changes = store.changes(of: Preference.Key("volume", default: 5))
         #expect(store.observers == 1)
         let task = Task {
             var count = 0

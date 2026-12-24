@@ -2,7 +2,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "preferences",
+    name: "preference",
     platforms: [
         .macOS(.v27),
         .iOS(.v27),
@@ -11,34 +11,34 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Preferences", targets: ["Preferences"]),
-        .library(name: "Preferences Foundation Integration", targets: ["Preferences Foundation Integration"]),
+        .library(name: "Preference", targets: ["Preference"]),
+        .library(name: "Preference Foundation Integration", targets: ["Preference Foundation Integration"]),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/plist", branch: "main")
     ],
     targets: [
-        .target(name: "Preferences", dependencies: [.product(name: "Plist", package: "plist")]),
+        .target(name: "Preference", dependencies: [.product(name: "Plist", package: "plist")]),
         .target(
-            name: "Preferences Foundation Integration",
+            name: "Preference Foundation Integration",
             dependencies: [
-                .target(name: "Preferences"),
+                .target(name: "Preference"),
                 .product(name: "Plist", package: "plist"),
                 .product(name: "Plist Foundation Integration", package: "plist"),
             ]
         ),
         .testTarget(
-            name: "Preferences Tests",
+            name: "Preference Tests",
             dependencies: [
-                .target(name: "Preferences"),
+                .target(name: "Preference"),
                 .product(name: "Plist", package: "plist"),
             ]
         ),
         .testTarget(
-            name: "Preferences Foundation Integration Tests",
+            name: "Preference Foundation Integration Tests",
             dependencies: [
-                .target(name: "Preferences"),
-                .target(name: "Preferences Foundation Integration"),
+                .target(name: "Preference"),
+                .target(name: "Preference Foundation Integration"),
                 .product(name: "Plist", package: "plist"),
                 .product(name: "Plist Foundation Integration", package: "plist"),
             ]

@@ -1,7 +1,7 @@
 public import Plist
 import Synchronization
 
-extension Preferences {
+extension Preference {
     public final class Memory: Sendable {
         // SAFETY: a setting is read and written synchronously, so no actor can own the values.
         private let state = Mutex(State())
@@ -10,17 +10,17 @@ extension Preferences {
     }
 }
 
-extension Preferences.Memory {
+extension Preference.Memory {
     private struct State {
         var values: [String: Plist] = [:]
-        var observers: [Int: (name: String, continuation: AsyncStream<Result<Plist?, Preferences.Error>>.Continuation)] = [:]
+        var observers: [Int: (name: String, continuation: AsyncStream<Result<Plist?, Preference.Error>>.Continuation)] = [:]
         var next = 0
     }
 
     package var observers: Int { state.withLock { $0.observers.count } }
 }
 
-extension Preferences.Memory: Preferences.Store {
+extension Preference.Memory: Preference.Store {
     public func load(_ name: String) -> Plist? {
         state.withLock { $0.values[name] }
     }
@@ -35,9 +35,9 @@ extension Preferences.Memory: Preferences.Store {
         }
     }
 
-    public func observe(_ name: String) -> AsyncStream<Result<Plist?, Preferences.Error>> {
+    public func observe(_ name: String) -> AsyncStream<Result<Plist?, Preference.Error>> {
         let (stream, continuation) = AsyncStream.makeStream(
-            of: Result<Plist?, Preferences.Error>.self,
+            of: Result<Plist?, Preference.Error>.self,
             bufferingPolicy: .bufferingNewest(1)
         )
         let number = state.withLock { state in

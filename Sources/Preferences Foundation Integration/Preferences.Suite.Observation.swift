@@ -74,9 +74,10 @@ extension Preferences.Suite.Observation {
     private func listen() -> @Sendable () -> Void {
         #if canImport(Darwin)
             if Preferences.Suite.observable(name) {
-                let defaults = suite.defaults
+                // SAFETY: UserDefaults is documented as thread-safe; the observer is removed from the same instance, once.
+                nonisolated(unsafe) let defaults = suite.defaults
                 unsafe defaults.addObserver(self, forKeyPath: name, options: [], context: nil)
-                return { [self] in defaults.removeObserver(self, forKeyPath: name) }
+                return { [self] in unsafe defaults.removeObserver(self, forKeyPath: name) }
             }
             guard let announcement = suite.announcement else { return {} }
             var token = NOTIFY_TOKEN_INVALID

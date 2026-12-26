@@ -7,7 +7,7 @@ public import Preference
 #endif
 
 extension Preference {
-    public struct Suite: Sendable {
+    public struct Suite {
         let name: String?
 
         private init(name: String?) {
@@ -81,3 +81,6 @@ extension Preference.Suite {
         #endif
     }
 }
+
+extension Preference.Suite: Swift.Equatable {}
+extension Preference.Suite: Swift.Hashable {}

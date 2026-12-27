@@ -127,7 +127,7 @@ import Testing
         }
     }
 
-    @Test(arguments: ["volume", "sound.volume", "@volume"])
+    @Test(arguments: ["volume", "sound.volume", "@volume", ""])
     func `two observers each see a change by another part of the app once`(name: String) async throws {
         try await with("observe" + name) { suite, defaults in
             let key = Preference.Key(name, default: 5)

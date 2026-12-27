@@ -31,7 +31,7 @@ extension Preference.Suite: Preference.Store {
     public func load(_ name: String) throws(Preference.Error) -> Plist? {
         guard let object = defaults.object(forKey: name) else { return nil }
         do {
-            return try Plist.parse([UInt8](PropertyListSerialization.data(fromPropertyList: object, format: .binary, options: 0)))
+            return try Plist.Binary.parse([UInt8](PropertyListSerialization.data(fromPropertyList: object, format: .binary, options: 0)))
         } catch {
             throw .unreadable(name: name, reason: String(describing: error))
         }
@@ -60,7 +60,7 @@ extension Preference.Suite: Preference.Store {
 extension Preference.Suite {
     private static func object(_ plist: Plist, _ name: String) throws(Preference.Error) -> Any {
         do {
-            let bytes = Data(try plist.serialize(format: .binary))
+            let bytes = Data(Plist.Binary.serialize(plist))
             let object = unsafe try PropertyListSerialization.propertyList(from: bytes, options: [], format: nil)
             if PropertyListSerialization.propertyList(object, isValidFor: .binary) { return object }
         } catch {

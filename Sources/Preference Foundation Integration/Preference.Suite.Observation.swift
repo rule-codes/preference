@@ -57,16 +57,17 @@ extension Preference.Suite.Observation {
     }
 
     func start() -> @Sendable () -> Void {
-        // SAFETY: the token is only handed back to the notification center, once.
-        nonisolated(unsafe) let token = NotificationCenter.default.addObserver(
-            forName: UserDefaults.didChangeNotification,
-            object: nil,
-            queue: nil
-        ) { _ in self.check() }
+        let token = Mutex<any NSObjectProtocol>(
+            NotificationCenter.default.addObserver(
+                forName: UserDefaults.didChangeNotification,
+                object: nil,
+                queue: nil
+            ) { _ in self.check() }
+        )
         let stop = listen()
         check()
         return {
-            unsafe NotificationCenter.default.removeObserver(token)
+            token.withLock { NotificationCenter.default.removeObserver($0) }
             stop()
         }
     }
@@ -74,10 +75,9 @@ extension Preference.Suite.Observation {
     private func listen() -> @Sendable () -> Void {
         #if canImport(Darwin)
             if Preference.Suite.observable(name) {
-                // SAFETY: UserDefaults is documented as thread-safe; the observer is removed from the same instance, once.
-                nonisolated(unsafe) let defaults = suite.defaults
-                unsafe defaults.addObserver(self, forKeyPath: name, options: [], context: nil)
-                return { [self] in unsafe defaults.removeObserver(self, forKeyPath: name) }
+                let defaults = Mutex(suite.defaults)
+                defaults.withLock { unsafe $0.addObserver(self, forKeyPath: name, options: [], context: nil) }
+                return { [self] in defaults.withLock { $0.removeObserver(self, forKeyPath: name) } }
             }
             guard let announcement = suite.announcement else { return {} }
             var token = NOTIFY_TOKEN_INVALID

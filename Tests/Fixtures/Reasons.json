@@ -28,20 +28,6 @@
     "writer": 9948
   },
   {
-    "place": "Sources/Preference Foundation Integration/Preference.Suite.Observation.swift start unseen",
-    "digest": "5029812f1ad989f4-edd4db177c61ffe9",
-    "claim": "safe",
-    "reason": "The call hands over the constant UserDefaults.didChangeNotification, no object, no queue and a closure, and addObserver states no condition on any of them. No value from a caller reaches it.",
-    "writer": 9948
-  },
-  {
-    "place": "Sources/Preference Foundation Integration/Preference.Suite.Observation.swift start unseen",
-    "digest": "531ccf58bb0cc014-edd4db177c61ffe9",
-    "claim": "safe",
-    "reason": "The value is the token that addObserver gave a few lines above; the lock token is made there, is private to start() and is written nowhere else. removeObserver takes such a token, also a second time.",
-    "writer": 9948
-  },
-  {
     "place": "Sources/Preference Foundation Integration/Preference.Suite.swift init unseen",
     "digest": "43f4a43d39013951-777d2b62d4bc2bc8",
     "claim": "safe",
@@ -74,20 +60,6 @@
     "digest": "ebfc6fad35554a9b-bc60d44634f0108b",
     "claim": "safe",
     "reason": "removeObject(forKey:) takes any text and does nothing for a name without a value.",
-    "writer": 9948
-  },
-  {
-    "place": "Sources/Preference Foundation Integration/Preference.Suite.swift observe unseen",
-    "digest": "761bdc605a0f80ee-4fb1a274ddcfcc31",
-    "claim": "safe",
-    "reason": "makeStream takes a type and a buffering policy; both are constants on this call, and no value from a caller reaches it.",
-    "writer": 9948
-  },
-  {
-    "place": "Sources/Preference Foundation Integration/Preference.Suite.swift observe unseen",
-    "digest": "3ccbbfeb6c60737c-4fb1a274ddcfcc31",
-    "claim": "safe",
-    "reason": "The case holds the constant 1, a buffer of one element. No value from a caller reaches it.",
     "writer": 9948
   },
   {
@@ -133,6 +105,34 @@
     "writer": 9948
   },
   {
+    "place": "Sources/Preference Foundation Integration/Preference.Suite.Observation.swift start unseen",
+    "digest": "207968500bd85cc0-edd4db177c61ffe9",
+    "claim": "safe",
+    "reason": "The call hands over the constant UserDefaults.didChangeNotification, no object, no queue and a closure, and addObserver states no condition on any of them. No value from a caller reaches it.",
+    "writer": 9948
+  },
+  {
+    "place": "Sources/Preference Foundation Integration/Preference.Suite.Observation.swift start unseen",
+    "digest": "b46c27db483f02a7-edd4db177c61ffe9",
+    "claim": "safe",
+    "reason": "The value is the token that addObserver gave a few lines above; the lock token is made there, is private to start() and is written nowhere else. removeObserver takes such a token, also a second time.",
+    "writer": 9948
+  },
+  {
+    "place": "Sources/Preference Foundation Integration/Preference.Suite.swift observe unseen",
+    "digest": "02d2ea38a0c2a358-4fb1a274ddcfcc31",
+    "claim": "safe",
+    "reason": "makeStream takes a type and a buffering policy; both are constants on this call, and no value from a caller reaches it.",
+    "writer": 9948
+  },
+  {
+    "place": "Sources/Preference Foundation Integration/Preference.Suite.swift observe unseen",
+    "digest": "495b7d635e9f1689-4fb1a274ddcfcc31",
+    "claim": "safe",
+    "reason": "The case holds the constant 1, a buffer of one element. No value from a caller reaches it.",
+    "writer": 9948
+  },
+  {
     "place": "Sources/Preference Foundation Integration/Preference.Suite.swift Preference.Suite.init unrun",
     "digest": "2d125873074f033b",
     "claim": "unreachable",
@@ -148,7 +148,7 @@
   },
   {
     "place": "Sources/Preference Foundation Integration/Preference.Suite.Observation.swift Preference.Suite.Observation.start call",
-    "digest": "9ac916bbe940bd14",
+    "digest": "e78c8939695eefbe",
     "claim": "unnoticeable",
     "reason": "On Linux, where this is measured, listen() returns an empty closure, so stop() does nothing and its loss changes no result. On Apple platforms it ends the observation of UserDefaults or of the announcement.",
     "writer": 9948

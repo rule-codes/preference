@@ -2,7 +2,7 @@ import Plist
 import Preference
 import Testing
 
-@Suite struct `Preference.Memory Tests` {
+@Suite(.timeLimit(.minutes(1))) struct `Preference.Memory Tests` {
     enum Theme: String, Plist.Serializable {
         case dark
         case light

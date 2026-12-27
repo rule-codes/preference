@@ -80,6 +80,8 @@ extension Preference.Suite {
     private func announce(_ name: String) {
         #if canImport(Darwin)
             if !Self.observable(name), let announcement { unsafe notify_post(announcement) }
+        #else
+            NotificationCenter.default.post(name: UserDefaults.didChangeNotification, object: nil)
         #endif
     }
 }

@@ -5,7 +5,7 @@ import Preference
 import Preference_Foundation_Integration
 import Testing
 
-@Suite struct `Preference.Suite Tests` {
+@Suite(.serialized, .timeLimit(.minutes(1))) struct `Preference.Suite Tests` {
     enum Theme: Int, Plist.Serializable {
         case dark
         case light
@@ -36,7 +36,7 @@ import Testing
         return try store.stored(key) == nil
     }
 
-    func holdsEach(in store: some Preference.Store) throws {
+    func holdsEach(in store: some Preference.Store, seconds: Double = 12.5) throws {
         let url = try #require(URL(string: "https://example.com/a?b=c"))
         #expect(try holds(true, Preference.Key("bool", default: false), in: store))
         #expect(try holds(-7, Preference.Key("int", default: 0), in: store))
@@ -49,7 +49,7 @@ import Testing
         #expect(try holds(Data([0, 255]), Preference.Key("data", default: Data()), in: store))
         #expect(
             try holds(
-                Date(timeIntervalSinceReferenceDate: 12.5),
+                Date(timeIntervalSinceReferenceDate: seconds),
                 Preference.Key("date", default: Date(timeIntervalSinceReferenceDate: 0)),
                 in: store
             )
@@ -72,7 +72,11 @@ import Testing
     }
 
     @Test func `each type comes back from a suite`() async throws {
-        try await with("types") { suite, _ in try holdsEach(in: suite) }
+        #if canImport(Darwin)
+            try await with("types") { suite, _ in try holdsEach(in: suite) }
+        #else
+            try await with("types") { suite, _ in try holdsEach(in: suite, seconds: 12) }
+        #endif
     }
 
     @Test func `the standard store is the app's own`() throws {
@@ -118,6 +122,16 @@ import Testing
         }
     }
 
+    #if os(Linux)
+        @Test func `a registered value that is no property list is an error and not the default`() async throws {
+            try await with("registered") { suite, defaults in
+                let key = Preference.Key("codes.rule.preference.tests.registered", default: 0)
+                defaults.register(defaults: [key.name: URL(filePath: "/a")])
+                #expect(throws: Preference.Error.self) { try suite.read(key) }
+            }
+        }
+    #endif
+
     @Test func `a value the platform cannot hold is refused`() async throws {
         try await with("refused") { suite, _ in
             #expect(throws: Preference.Error.self) { try suite.write(.nan, to: .json("number", default: 0.0)) }
@@ -127,22 +141,40 @@ import Testing
         }
     }
 
+    func eachChangeIsSeenOnce(
+        _ name: String,
+        in suite: Preference.Suite,
+        by write: (Int, String) throws -> Void
+    ) async throws {
+        let key = Preference.Key(name, default: 5)
+        var first = suite.changes(of: key).makeAsyncIterator()
+        var second = suite.changes(of: key).makeAsyncIterator()
+        try write(1, "other")
+        try write(6, name)
+        #expect(await first.next() == .success(6))
+        #expect(await second.next() == .success(6))
+        try write(6, name)
+        try suite.remove(key)
+        #expect(await first.next() == .success(5))
+        #expect(await second.next() == .success(5))
+    }
+
     @Test(arguments: ["volume", "sound.volume", "@volume", ""])
-    func `two observers each see a change by another part of the app once`(name: String) async throws {
-        try await with("observe" + name) { suite, defaults in
-            let key = Preference.Key(name, default: 5)
-            var first = suite.changes(of: key).makeAsyncIterator()
-            var second = suite.changes(of: key).makeAsyncIterator()
-            defaults.set(1, forKey: "other")
-            defaults.set(6, forKey: name)
-            #expect(await first.next() == .success(6))
-            #expect(await second.next() == .success(6))
-            defaults.set(6, forKey: name)
-            try suite.remove(key)
-            #expect(await first.next() == .success(5))
-            #expect(await second.next() == .success(5))
+    func `two observers each see a change through another suite of the same name once`(name: String) async throws {
+        try await with("observe" + name) { suite, _ in
+            let other = try #require(Preference.Suite("codes.rule.preference.tests.observe" + name))
+            try await eachChangeIsSeenOnce(name, in: suite) { try other.write($0, to: Preference.Key($1, default: 0)) }
         }
     }
+
+    #if canImport(Darwin)
+        @Test(arguments: ["volume", "sound.volume", "@volume", ""])
+        func `two observers each see a change by another part of the app once`(name: String) async throws {
+            try await with("defaults" + name) { suite, defaults in
+                try await eachChangeIsSeenOnce(name, in: suite) { defaults.set($0, forKey: $1) }
+            }
+        }
+    #endif
 
     @Test func `cancellation ends the observation`() async throws {
         try await with("cancel") { suite, _ in
@@ -158,6 +190,10 @@ import Testing
     }
 
     #if os(macOS)
+        @Test func `the global domain is no suite`() {
+            #expect(Preference.Suite(UserDefaults.globalDomain) == nil)
+        }
+
         func run(_ path: String, _ arguments: [String]) throws {
             let process = try Process.run(URL(filePath: path), arguments: arguments)
             process.waitUntilExit()

@@ -3,9 +3,10 @@ import Plist
 import Plist_Foundation_Integration
 import Preference
 import Preference_Foundation_Integration
+import Standard_Library_Extensions_Test_Support
 import Testing
 
-@Suite(.serialized, .timeLimit(.minutes(1))) struct `Preference.Suite Tests` {
+@Suite(.serialized, .hang) struct `Preference.Suite Tests` {
     enum Theme: Int, Plist.Serializable {
         case dark
         case light

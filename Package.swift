@@ -15,7 +15,8 @@ let package = Package(
         .library(name: "Preference Foundation Integration", targets: ["Preference Foundation Integration"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/plist", branch: "main")
+        .package(url: "https://github.com/rule-codes/plist", branch: "main"),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .target(name: "Preference", dependencies: [.product(name: "Plist", package: "plist")]),
@@ -32,6 +33,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Preference"),
                 .product(name: "Plist", package: "plist"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
         .testTarget(
@@ -41,6 +43,7 @@ let package = Package(
                 .target(name: "Preference Foundation Integration"),
                 .product(name: "Plist", package: "plist"),
                 .product(name: "Plist Foundation Integration", package: "plist"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
     ],

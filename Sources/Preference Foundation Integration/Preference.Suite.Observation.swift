@@ -1,6 +1,6 @@
-import Foundation
-import Plist
-import Preference
+package import Foundation
+package import Plist
+package import Preference
 import Synchronization
 
 #if canImport(Darwin)
@@ -9,14 +9,14 @@ import Synchronization
 #endif
 
 extension Preference.Suite {
-    final class Observation: NSObject, Sendable {
+    package final class Observation: NSObject, Sendable {
         private let name: String
         private let suite: Preference.Suite
         private let continuation: AsyncStream<Result<Plist?, Preference.Error>>.Continuation
         // SAFETY: Foundation reports a change by a synchronous call, so no actor can own the last value.
         private let last: Mutex<Result<Plist?, Preference.Error>>
 
-        init(
+        package init(
             of name: String,
             in suite: Preference.Suite,
             continuation: AsyncStream<Result<Plist?, Preference.Error>>.Continuation
@@ -28,7 +28,7 @@ extension Preference.Suite {
         }
 
         #if canImport(Darwin)
-            override func observeValue(
+            package override func observeValue(
                 forKeyPath keyPath: String?,
                 of object: Any?,
                 change: [NSKeyValueChangeKey: Any]?,
@@ -56,7 +56,7 @@ extension Preference.Suite.Observation {
         }
     }
 
-    func start() -> @Sendable () -> Void {
+    package func start() -> @Sendable () -> Void {
         let token = Mutex<any NSObjectProtocol>(
             NotificationCenter.default.addObserver(
                 forName: UserDefaults.didChangeNotification,

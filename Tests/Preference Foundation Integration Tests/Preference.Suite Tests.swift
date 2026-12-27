@@ -177,6 +177,30 @@ import Testing
         }
     #endif
 
+    @Test func `a change made while an observation begins is seen`() async throws {
+        try await with("begin") { suite, _ in
+            let (changes, continuation) = AsyncStream.makeStream(of: Result<Plist?, Preference.Error>.self)
+            let observation = Preference.Suite.Observation(of: "volume", in: suite, continuation: continuation)
+            try suite.save(6, "volume")
+            let stop = observation.start()
+            defer { stop() }
+            var iterator = changes.makeAsyncIterator()
+            #expect(await iterator.next() == .success(6))
+        }
+    }
+
+    @Test func `an observation that ended is released`() async throws {
+        try await with("released") { suite, _ in
+            let (_, continuation) = AsyncStream.makeStream(of: Result<Plist?, Preference.Error>.self)
+            func observe() -> () -> Preference.Suite.Observation? {
+                let observation = Preference.Suite.Observation(of: "volume", in: suite, continuation: continuation)
+                observation.start()()
+                return { [weak observation] in observation }
+            }
+            #expect(observe()() == nil)
+        }
+    }
+
     @Test func `cancellation ends the observation`() async throws {
         try await with("cancel") { suite, _ in
             let changes = suite.changes(of: Preference.Key("volume", default: 5))

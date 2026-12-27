@@ -69,11 +69,13 @@ extension Preference.Suite {
         throw .unwritable(name: name, reason: "a null inside a value cannot be stored")
     }
 
-    static func observable(_ name: String) -> Bool {
-        !name.contains(".") && !name.hasPrefix("@")
-    }
+    #if canImport(Darwin)
+        static func observable(_ name: String) -> Bool {
+            !name.contains(".") && !name.hasPrefix("@")
+        }
 
-    var announcement: String? { name.map { "codes.rule.preference." + $0 } }
+        var announcement: String? { name.map { "codes.rule.preference." + $0 } }
+    #endif
 
     private func announce(_ name: String) {
         #if canImport(Darwin)

@@ -71,7 +71,7 @@ extension Preference.Suite {
 
     #if canImport(Darwin)
         static func observable(_ name: String) -> Bool {
-            !name.contains(".") && !name.hasPrefix("@")
+            !name.isEmpty && !name.contains(".") && !name.hasPrefix("@")
         }
 
         var announcement: String? { name.map { "codes.rule.preference." + $0 } }

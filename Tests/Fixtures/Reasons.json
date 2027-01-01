@@ -1,23 +1,9 @@
 [
   {
     "place": "Sources/Preference Foundation Integration/Preference.Key where Value is Codable.swift json unseen",
-    "digest": "1af16835bbe3bb9c-149da69a54c5e1e6",
-    "claim": "safe",
-    "reason": "JSONEncoder.init takes no value, so there is none it can refuse.",
-    "writer": 9948
-  },
-  {
-    "place": "Sources/Preference Foundation Integration/Preference.Key where Value is Codable.swift json unseen",
     "digest": "9f06c9318c9ab00f-149da69a54c5e1e6",
     "claim": "safe",
     "reason": "encode takes any value and throws for one it cannot write, such as a number that is not finite; the do around it turns that error into Preference.Error.unwritable. What the encode(to:) of the caller's own type does belongs to that type, which json(_:default:) takes as Value.",
-    "writer": 9948
-  },
-  {
-    "place": "Sources/Preference Foundation Integration/Preference.Key where Value is Codable.swift json unseen",
-    "digest": "52bd147038910061-149da69a54c5e1e6",
-    "claim": "safe",
-    "reason": "JSONDecoder.init takes no value, so there is none it can refuse.",
     "writer": 9948
   },
   {
@@ -29,107 +15,65 @@
   },
   {
     "place": "Sources/Preference Foundation Integration/Preference.Suite.swift init unseen",
-    "digest": "43f4a43d39013951-777d2b62d4bc2bc8",
+    "digest": "43f4a43d39013951-f1aedabc0223ebb3",
     "claim": "safe",
     "reason": "The initializer takes any text and answers nil for a name it refuses, which the guard on this line hands to the caller as nil.",
     "writer": 9948
   },
   {
     "place": "Sources/Preference Foundation Integration/Preference.Suite.swift load unseen",
-    "digest": "f45019a7b3dbeffe-bc60d44634f0108b",
-    "claim": "safe",
-    "reason": "object(forKey:) takes any text and answers nil for a name without a value, which the guard on this line returns.",
-    "writer": 9948
-  },
-  {
-    "place": "Sources/Preference Foundation Integration/Preference.Suite.swift load unseen",
-    "digest": "83fb4eb0fa8e5ba1-bc60d44634f0108b",
+    "digest": "83fb4eb0fa8e5ba1-bfea8f79d0c3e6a6",
     "claim": "safe",
     "reason": "data(fromPropertyList:) takes any object and throws for one that is no property list; the do around it turns that error into Preference.Error.unreadable. The format is the constant .binary and the options are the constant 0.",
     "writer": 9948
   },
   {
     "place": "Sources/Preference Foundation Integration/Preference.Suite.swift save unseen",
-    "digest": "886d615fd6cc37db-bc60d44634f0108b",
+    "digest": "886d615fd6cc37db-bfea8f79d0c3e6a6",
     "claim": "safe",
     "reason": "set stops the process for an object that is no property list. The object comes from Suite.object(_:_:), which returns only what PropertyListSerialization read from the bytes of a Plist and propertyList(_:isValidFor: .binary) accepted: text, numbers, booleans, data, dates, and arrays and dictionaries with text keys of these. set takes each of them; a null is refused there with unwritable.",
     "writer": 9948
   },
   {
     "place": "Sources/Preference Foundation Integration/Preference.Suite.swift save unseen",
-    "digest": "ebfc6fad35554a9b-bc60d44634f0108b",
+    "digest": "ebfc6fad35554a9b-bfea8f79d0c3e6a6",
     "claim": "safe",
     "reason": "removeObject(forKey:) takes any text and does nothing for a name without a value.",
     "writer": 9948
   },
   {
     "place": "Sources/Preference Foundation Integration/Preference.Suite.swift object unseen",
-    "digest": "e9070aee85255829-79aebd9c939c9920",
-    "claim": "safe",
-    "reason": "Data.init copies an array of bytes of any length, an empty one included.",
-    "writer": 9948
-  },
-  {
-    "place": "Sources/Preference Foundation Integration/Preference.Suite.swift object unseen",
-    "digest": "fdc6e73a3e830574-79aebd9c939c9920",
+    "digest": "fdc6e73a3e830574-eb361743dc0e2c23",
     "claim": "safe",
     "reason": "propertyList(from:options:format:) takes any data and throws for data that is no property list; the do around it turns that error into Preference.Error.unwritable. The options are the constant empty set, and format is nil, so no pointer is handed over.",
     "writer": 9948
   },
   {
     "place": "Sources/Preference Foundation Integration/Preference.Suite.swift object unseen",
-    "digest": "ef7ce392e0cf2b75-79aebd9c939c9920",
+    "digest": "ef7ce392e0cf2b75-eb361743dc0e2c23",
     "claim": "safe",
     "reason": "The function answers false for an object that is no property list, and refuses none. The format is the constant .binary.",
     "writer": 9948
   },
   {
     "place": "Sources/Preference Foundation Integration/Preference.Suite.swift announce unseen",
-    "digest": "2c234c4f11a379d0-1ad59193633c8658",
+    "digest": "2c234c4f11a379d0-59c3f65619be535b",
     "claim": "safe",
     "reason": "The call hands over the constant UserDefaults.didChangeNotification and no object, and post states no condition on either. It then calls each observer; the one this package adds is Observation.check(), which reads the value and yields it.",
     "writer": 9948
   },
   {
-    "place": "Sources/Preference/Preference.Memory.swift observe unseen",
-    "digest": "f57028baeb2478d8-6bcbca541501240a",
-    "claim": "safe",
-    "reason": "makeStream takes a type and a buffering policy; both are constants on this call, and no value from a caller reaches it.",
-    "writer": 9948
-  },
-  {
-    "place": "Sources/Preference/Preference.Memory.swift observe unseen",
-    "digest": "d999210bdb54de5f-6bcbca541501240a",
-    "claim": "safe",
-    "reason": "The case holds the constant 1, a buffer of one element. No value from a caller reaches it.",
-    "writer": 9948
-  },
-  {
     "place": "Sources/Preference Foundation Integration/Preference.Suite.Observation.swift start unseen",
-    "digest": "207968500bd85cc0-edd4db177c61ffe9",
+    "digest": "207968500bd85cc0-b4efbe8811821f26",
     "claim": "safe",
     "reason": "The call hands over the constant UserDefaults.didChangeNotification, no object, no queue and a closure, and addObserver states no condition on any of them. No value from a caller reaches it.",
     "writer": 9948
   },
   {
     "place": "Sources/Preference Foundation Integration/Preference.Suite.Observation.swift start unseen",
-    "digest": "b46c27db483f02a7-edd4db177c61ffe9",
+    "digest": "b46c27db483f02a7-b4efbe8811821f26",
     "claim": "safe",
     "reason": "The value is the token that addObserver gave a few lines above; the lock token is made there, is private to start() and is written nowhere else. removeObserver takes such a token, also a second time.",
-    "writer": 9948
-  },
-  {
-    "place": "Sources/Preference Foundation Integration/Preference.Suite.swift observe unseen",
-    "digest": "02d2ea38a0c2a358-4fb1a274ddcfcc31",
-    "claim": "safe",
-    "reason": "makeStream takes a type and a buffering policy; both are constants on this call, and no value from a caller reaches it.",
-    "writer": 9948
-  },
-  {
-    "place": "Sources/Preference Foundation Integration/Preference.Suite.swift observe unseen",
-    "digest": "495b7d635e9f1689-4fb1a274ddcfcc31",
-    "claim": "safe",
-    "reason": "The case holds the constant 1, a buffer of one element. No value from a caller reaches it.",
     "writer": 9948
   },
   {

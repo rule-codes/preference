@@ -6,7 +6,7 @@ import Preference_Foundation_Integration
 import Standard_Library_Extensions_Test_Support
 import Testing
 
-@Suite(.serialized, .hang) struct `Preference.Suite Tests` {
+@Suite(.hang) struct `Preference.Suite Tests` {
     enum Theme: Int, Plist.Serializable {
         case dark
         case light
@@ -189,15 +189,17 @@ import Testing
         }
     }
 
-    @Test func `an observation that ended is released`() async throws {
-        try await with("released") { suite, _ in
-            let (_, continuation) = AsyncStream.makeStream(of: Result<Plist?, Preference.Error>.self)
-            func observe() -> () -> Preference.Suite.Observation? {
-                let observation = Preference.Suite.Observation(of: "volume", in: suite, continuation: continuation)
-                observation.start()()
-                return { [weak observation] in observation }
+    @Test func `an observation that ended is released`() async {
+        await #expect(processExitsWith: .success) {
+            try await `Preference.Suite Tests`().with("released") { suite, _ in
+                let (_, continuation) = AsyncStream.makeStream(of: Result<Plist?, Preference.Error>.self)
+                func observe() -> () -> Preference.Suite.Observation? {
+                    let observation = Preference.Suite.Observation(of: "volume", in: suite, continuation: continuation)
+                    observation.start()()
+                    return { [weak observation] in observation }
+                }
+                #expect(observe()() == nil)
             }
-            #expect(observe()() == nil)
         }
     }
 

@@ -1,5 +1,6 @@
 import Plist
 import Preference
+import Preference_Test_Support
 import Standard_Library_Extensions_Test_Support
 import Testing
 
@@ -18,6 +19,15 @@ import Testing
         try store.write(value, to: key)
         guard try store.stored(key) == value else { return false }
         return try store.read(key) == value
+    }
+
+    @Test func `a saved property list is loaded until it is removed`() throws {
+        #expect(try Preference.Laws.retention(store, .string("Ada"), "name"))
+    }
+
+    @Test func `saving one name leaves another as it was`() throws {
+        store.save(.integer(1), "kept")
+        #expect(try Preference.Laws.isolation(store, .integer(2), "written", beside: "kept"))
     }
 
     @Test func `a key states its name and its default`() {
